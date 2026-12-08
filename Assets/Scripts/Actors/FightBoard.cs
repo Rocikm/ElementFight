@@ -154,6 +154,9 @@ public class FightBoard : MonoBehaviour
     {
         StartCoroutine(EndSequence(winner, loser));
 
+        if (!winner.IsPlayer)
+            return;
+
         int progress = PlayerPrefs.GetInt("FightsProgress", 0);
         if (progress == (int) selectedFighterType)
         {

@@ -17,6 +17,7 @@ public class Fighter : MonoBehaviour, IDamageable
     public float MaxStamina => data.maxStamina;
 
     public bool IsDefeated => currentHealth <= 0;
+    public bool IsPlayer => isPlayer;
     public bool CombatEnabled => combatEnabled;
 
     public event Action<Fighter> OnDefeated;
