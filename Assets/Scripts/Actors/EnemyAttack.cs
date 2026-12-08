@@ -6,6 +6,8 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private AttackBinding[] attackBindings;
     [SerializeField] private EnemyAnimations animations;
     [SerializeField] private Fighter fighter;
+    [Header("Aim Assist")]
+    [SerializeField] private AimAssistSettings aimAssistSettings;
     private AttackBinding currentBinding;
     private Transform target;
     private bool isAttacking = false;
@@ -36,8 +38,10 @@ public class EnemyAttack : MonoBehaviour
                     (target.position - currentBinding.origin.position).normalized;
 
 
-                Projectile.SpawnProjectile(attackPrefab, attackElementData,
+                Projectile projectile = Projectile.SpawnProjectile(attackPrefab, attackElementData,
                     gameObject, currentBinding.origin.position, attackDirection, target);
+
+                projectile.SetAimAssist(target, aimAssistSettings);
 
                 hasLaunched = true;
             }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AirAttack
   m_EditorClassIdentifier: 
   elementType: 0
-  baseDamage: 10
+  baseDamage: 15
   staminaCost: 30
   speed: 20
   movementType: 0
@@ -22,4 +22,8 @@ MonoBehaviour:
   preparationTime: 0
   cleanupTime: 1
   spawnOffset: {x: 0, y: 0, z: 0}
+  prepareOffset: {x: 0, y: 0, z: 0}
+  expirationTimePrep: 5
+  expirationTimeLaunch: 5
+  initialDirection: {x: 0, y: 0, z: 1}
   audioData: {fileID: 11400000, guid: 610bfd8669da44510a38b47b3618990a, type: 2}

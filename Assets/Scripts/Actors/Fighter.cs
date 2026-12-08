@@ -4,6 +4,7 @@ using System;
 public class Fighter : MonoBehaviour, IDamageable
 {
     [SerializeField] private FighterData data;
+    [SerializeField] private bool isPlayer;
 
     private float currentHealth;
     private float currentStamina;
@@ -35,12 +36,20 @@ public class Fighter : MonoBehaviour, IDamageable
         // if (!combatEnabled)
         //     return;
 
+        float mult = 1f;
+        if (!combatEnabled)
+            mult = 4f;
+
         currentStamina = Mathf.Min(data.maxStamina,
-            currentStamina + data.staminaRecovery * Time.deltaTime);
+            currentStamina + data.staminaRecovery * Time.deltaTime * mult);
     }
 
     public bool TryUseStamina(float amount)
     {
+        // Outside active combat, attacks are allowed without stamina cost (intended for the player).
+        // if (!combatEnabled)
+        //     return true;
+
         if (currentStamina < amount)
             return false;
 
@@ -55,7 +64,28 @@ public class Fighter : MonoBehaviour, IDamageable
         if (!combatEnabled || IsDefeated)
             return;
 
-        currentHealth -= Mathf.Abs(elementData.baseDamage);
+        float value = elementData.baseDamage;
+
+        float multiplier = 1;
+        switch (PlayerPrefs.GetInt("Difficulty", 1))
+        {
+            case 0:
+                multiplier = 0.75f;
+                break;
+            case 1:
+                multiplier = 1f;
+                break;
+            case 2:
+                multiplier = 2f;
+                break;
+        }
+        
+        if (isPlayer)
+            value = value * multiplier;
+        else
+            value = value / multiplier;
+
+        currentHealth -= Mathf.Abs(value);
         currentHealth = Mathf.Max(0, currentHealth);
 
         if (IsDefeated)

@@ -13,6 +13,7 @@ public class FightBoard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI fightResultText;
     [SerializeField] private TextMeshProUGUI fighterTypeText;
     [SerializeField] private VRScreenFade screenFade;
+    [SerializeField] private Button[] fightTypeButtons;
 
     [Header("Fight Settings")]
     [SerializeField] private Fighter player;
@@ -44,6 +45,8 @@ public class FightBoard : MonoBehaviour
 
         fightManager.OnFightEnded += HandleOnFightEnded;
 
+        UpdateButtons();
+
         // fightResultText.gameObject.SetActive(false);
     }
 
@@ -56,6 +59,18 @@ public class FightBoard : MonoBehaviour
     {
         if (startFightButton != null)
             startFightButton.onClick.RemoveListener(StartFight);
+    }
+
+    private void UpdateButtons()
+    {
+        int progress = PlayerPrefs.GetInt("FightsProgress", 0);
+        for (int i = 0; i < fightTypeButtons.Length; i++)
+        {
+            if (progress >= i)
+                fightTypeButtons[i].interactable = true;
+            else
+                fightTypeButtons[i].interactable = false;
+        }
     }
 
     public void SetFighterType(int type)
@@ -128,6 +143,8 @@ public class FightBoard : MonoBehaviour
             fightResultText.color = Color.red;
         }
 
+        UpdateButtons();
+
         yield return new WaitForSeconds(0.1f);
 
         yield return screenFade.FadeOut(fadeTime);
@@ -136,6 +153,12 @@ public class FightBoard : MonoBehaviour
     public void HandleOnFightEnded(Fighter winner, Fighter loser)
     {
         StartCoroutine(EndSequence(winner, loser));
+
+        int progress = PlayerPrefs.GetInt("FightsProgress", 0);
+        if (progress == (int) selectedFighterType)
+        {
+            PlayerPrefs.SetInt("FightsProgress", progress + 1);
+        }
     }
 
     // Can be used by future settings/menu buttons.

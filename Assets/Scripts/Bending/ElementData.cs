@@ -13,6 +13,9 @@ public class ElementData : ScriptableObject
     public float preparationTime;
     public float cleanupTime;
     public Vector3 spawnOffset;
+    public Vector3 prepareOffset;
+    public float expirationTimePrep = 5f;
+    public float expirationTimeLaunch = 5f;
     public Vector3 initialDirection = Vector3.forward;
     public ElementAudioData audioData;
 }

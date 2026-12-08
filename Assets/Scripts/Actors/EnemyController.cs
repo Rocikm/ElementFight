@@ -13,10 +13,39 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private EnemyAttack attack;
     [SerializeField] private Fighter fighter;
     [SerializeField] private LayerMask wallLayer;
+    [Header("Wall Avoidance")]
     [SerializeField] private float wallDetectionDistance = 2f;
     [SerializeField] private float backwardDetectionDistance = 1f;
     [SerializeField] private float wallDetectionRadius = 0.4f;
     [SerializeField] private float wallAvoidanceWeight = 2f;
+
+    [Header("Attack Combos")]
+    [SerializeField, Range(0f, 1f)]
+    private float comboChance = 0.45f;
+
+    [SerializeField, Min(1)]
+    private int maxComboAttacks = 3;
+
+    [SerializeField, Min(0f)]
+    private float comboDelay = 0.12f;
+
+    [SerializeField, Range(0f, 1f)]
+    private float continueComboChance = 0.7f;
+
+    [Header("Blocking")]
+    [SerializeField, Range(0f, 1f)]
+    private float blockChance = 0.25f;
+
+    [SerializeField]
+    private Vector2 blockDurationRange = new Vector2(0.5f, 1.25f);
+
+    [SerializeField, Min(0f)]
+    private float blockCooldown = 1.5f;
+
+    private int attacksRemainingInCombo;
+    private float blockCooldownTimer;
+
+    public bool IsBlocking => currentState == State.blocking;
 
     private readonly Vector3[] avoidanceDirections =
     {
@@ -52,30 +81,58 @@ public class EnemyController : MonoBehaviour
     }
 
 
-    void Update()
+    private void Update()
     {
         if (currentState == State.defeated || !fighter.CombatEnabled)
             return;
 
         timer -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
+        blockCooldownTimer -= Time.deltaTime;
 
-        if (timer <= 0)
+        if (timer > 0f)
+            return;
+
+        ResetHeight();
+
+        switch (currentState)
         {
-            ResetHeight();
-
-            currentState = State.free;
-
-            if (!alreadyMoved && ExecuteMovement())
+            case State.attacking:
+                HandleAttackFinished();
                 return;
 
-            if (currentState == State.free && IsReadyToAttack())
-            {
-                ExecuteAttack();
-            }
-            
-            alreadyMoved = false;
+            case State.blocking:
+                StopBlocking();
+                return;
+
+            case State.staggered:
+            case State.walking:
+            case State.turning:
+                currentState = State.free;
+                break;
         }
+
+        if (currentState != State.free)
+            return;
+
+        if (!alreadyMoved && ExecuteMovement())
+            return;
+
+        alreadyMoved = false;
+
+        if (ShouldBlock())
+        {
+            ExecuteBlock();
+            return;
+        }
+
+        if (IsReadyToAttack())
+        {
+            BeginAttackSequence();
+            return;
+        }
+
+        movement.PlayIdle();
     }
 
     public void OnFightStarted(Fighter fighter)
@@ -200,13 +257,8 @@ public class EnemyController : MonoBehaviour
 
         foreach (Vector3 direction in avoidanceDirections)
         {
-            if (Physics.SphereCast(
-                    origin,
-                    wallDetectionRadius,
-                    direction,
-                    out RaycastHit hit,
-                    wallDetectionDistance,
-                    wallLayer))
+            if (Physics.SphereCast(origin, wallDetectionRadius, direction,
+                out RaycastHit hit, wallDetectionDistance, wallLayer))
             {
                 float strength = 1f - hit.distance / wallDetectionDistance;
 
@@ -286,6 +338,122 @@ public class EnemyController : MonoBehaviour
             return false;
         
         return true;
+    }
+
+    private void BeginAttackSequence()
+    {
+        bool wantsCombo = UnityEngine.Random.value < comboChance;
+
+        attacksRemainingInCombo = wantsCombo
+            ? UnityEngine.Random.Range(2, maxComboAttacks + 1)
+            : 1;
+
+        TryExecuteNextAttack();
+    }
+
+    private void TryExecuteNextAttack()
+    {
+        ResetHeight();
+
+        if (attacksRemainingInCombo <= 0)
+        {
+            FinishAttackSequence();
+            return;
+        }
+
+        if (!IsPlayerInAttackRange())
+        {
+            FinishAttackSequence();
+            return;
+        }
+
+        if (attack.PlayRandomAttack(player, out float animationTime))
+        {
+            attacksRemainingInCombo--;
+            currentState = State.attacking;
+            timer = animationTime + comboDelay;
+            return;
+        }
+
+        // Most likely insufficient stamina or no valid attack.
+        FinishAttackSequence();
+    }
+
+    private void HandleAttackFinished()
+    {
+        Vector3 toPlayer = player.position - transform.position;
+        toPlayer.y = 0;
+        transform.forward = toPlayer.normalized;
+
+        if (attacksRemainingInCombo > 0 &&
+            UnityEngine.Random.value <= continueComboChance &&
+            IsPlayerInAttackRange())
+        {
+            TryExecuteNextAttack();
+            return;
+        }
+
+        FinishAttackSequence();
+    }
+
+    private void FinishAttackSequence()
+    {
+        attacksRemainingInCombo = 0;
+        currentState = State.free;
+        attackTimer = enemyData.attackTime;
+    }
+
+    private bool IsPlayerInAttackRange()
+    {
+        Vector3 offset = player.position - transform.position;
+        offset.y = 0f;
+
+        return offset.sqrMagnitude <=
+            enemyData.desiredDistanceMax * enemyData.desiredDistanceMax;
+    }
+
+    private bool ShouldBlock()
+    {
+        if (blockCooldownTimer > 0f)
+            return false;
+
+        // if (!IsPlayerInAttackRange())
+        //     return false;
+
+        if (fighter.CurrentStamina <= fighter.MaxStamina * 0.15f)
+            return false;
+
+        return UnityEngine.Random.value < blockChance;
+    }
+
+    private void ExecuteBlock()
+    {
+        attack.CancelAttack();
+        currentState = State.blocking;
+
+        float minDuration = Mathf.Min(
+            blockDurationRange.x,
+            blockDurationRange.y
+        );
+
+        float maxDuration = Mathf.Max(
+            blockDurationRange.x,
+            blockDurationRange.y
+        );
+
+        timer = UnityEngine.Random.Range(minDuration, maxDuration);
+        blockCooldownTimer = blockCooldown;
+
+        movement.SetBlocking(true);
+    }
+
+    private void StopBlocking()
+    {
+        movement.SetBlocking(false);
+        currentState = State.free;
+
+        // Prevent an immediate attack on the exact frame blocking ends.
+        timer = 0.1f;
     }
 
     private enum State

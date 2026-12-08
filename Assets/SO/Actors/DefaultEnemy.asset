@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd55ae67c44b42db2a5a19df5dee29c5, type: 3}
   m_Name: DefaultEnemy
   m_EditorClassIdentifier: 
-  maxHealth: 100
+  maxHealth: 120
   maxStamina: 100
-  staminaRecovery: 10
+  staminaRecovery: 25
   desiredDistanceMin: 10
-  desiredDistanceMax: 15
+  desiredDistanceMax: 20
   movementTime: 1.2
   turnTime: 0.8
   attackTime: 2

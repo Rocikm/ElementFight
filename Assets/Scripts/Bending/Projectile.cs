@@ -7,7 +7,6 @@ public class Projectile : MonoBehaviour
 {
     [SerializeField] private ProjectileMovement movement;
     [SerializeField] private MonoBehaviour[] components;
-    public Vector3 InitialPosition { get; private set; }
     public ElementData ElementData => elementData;
 
     private ElementData elementData;
@@ -15,7 +14,6 @@ public class Projectile : MonoBehaviour
     private GameObject owner;
     private Transform target;
     private float timer;
-    private float expirationTime = 5f;
 
     public event Action<Projectile> Spawned;
     public event Action<Projectile> Ready;
@@ -28,8 +26,11 @@ public class Projectile : MonoBehaviour
     {
         this.elementData = elementData;
         this.owner = owner;
-        this.InitialPosition = initialPosition;
-        transform.position += elementData.spawnOffset;
+
+        Quaternion horizontalRotation = RotationHelper.GetHorizontalRotation(owner.transform);
+
+        transform.position += horizontalRotation * elementData.spawnOffset;
+        transform.rotation = horizontalRotation;
 
         IProjectileComponent[] pComponents = GetComponents<IProjectileComponent>();
         foreach (var component in pComponents)
@@ -45,7 +46,7 @@ public class Projectile : MonoBehaviour
         Spawned?.Invoke(this);
 
         if (elementData.requiresPreparation)
-            Prepare(initialPosition);
+            Prepare(initialPosition + horizontalRotation * elementData.prepareOffset);
     }
 
     public void SetAimAssist(Transform target, AimAssistSettings settings)
@@ -100,17 +101,18 @@ public class Projectile : MonoBehaviour
             movement.SetAimAssist(target, true);
 
         state = ProjectileState.Launched;
-        timer = expirationTime;
+        timer = elementData.expirationTimeLaunch;
         Launched?.Invoke(this);
     }
 
-    public static void SpawnProjectile(GameObject prefab, ElementData elementData, GameObject owner, Vector3 position, Vector3 direction, Transform target)
+    public static Projectile SpawnProjectile(GameObject prefab, ElementData elementData, GameObject owner, Vector3 position, Vector3 direction, Transform target)
     {
         GameObject spawned = Instantiate(prefab, position, Quaternion.identity);
         Projectile projectile = spawned.GetComponent<Projectile>();
         projectile.Initialize(elementData, owner, position);
         projectile.SetAimAssist(target, new AimAssistSettings{alignmentThreshold = 0.4f, turnSpeed = 0.2f});
         projectile.Launch(direction);
+        return projectile;
     }
 
     private void Update()
@@ -122,7 +124,7 @@ public class Projectile : MonoBehaviour
                 {
                     Ready?.Invoke(this);
                     state = ProjectileState.AwaitingAction;
-                    timer = expirationTime;
+                    timer = elementData.expirationTimePrep;
                 }
                 break;
                 
@@ -138,8 +140,11 @@ public class Projectile : MonoBehaviour
                 if (TickTimer())
                 {
                     movement.Stop();
-                    state = ProjectileState.Impacted;
+                    GetComponent<Collider>().enabled = false;
+                    timer = elementData.cleanupTime;
                     // movement.TogglePhysics(true);
+                    Impacted?.Invoke(this, GetComponent<Collider>());
+                    state = ProjectileState.Impacted;
                 }
                 break;
 

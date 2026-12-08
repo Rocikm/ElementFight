@@ -9,6 +9,7 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private AnimationClip idleClip;
     [SerializeField] private AnimationClip turnRightClip;
     [SerializeField] private AnimationClip turnLeftClip;
+    [SerializeField] private AnimationClip blockClip;
     [SerializeField] private EnemyAnimations animations;
 
     private int animationLayer;
@@ -16,6 +17,13 @@ public class EnemyMovement : MonoBehaviour
     void Awake()
     {
         animationLayer = animator.GetLayerIndex("Upper");
+    }
+
+    public void PlayIdle()
+    {
+        if (idleClip != null)
+            animator.CrossFadeInFixedTime(idleClip.name, 0.15f);
+        return;
     }
 
     public void PlayMovement(Vector3 worldDirection)
@@ -93,5 +101,24 @@ public class EnemyMovement : MonoBehaviour
         animator.SetLayerWeight(animationLayer, 0);
         animator.CrossFadeInFixedTime(animation.name, 0.15f);
         animationLength = animation.length;
+    }
+
+    public void SetBlocking(bool blocking)
+    {
+        if (blocking)
+        {
+            if (blockClip == null)
+                return;
+
+            animator.SetLayerWeight(animationLayer, 0f);
+            animator.CrossFadeInFixedTime(blockClip.name, 0.1f);
+        }
+        else
+        {
+            animator.SetLayerWeight(animationLayer, 1f);
+
+            if (idleClip != null)
+                animator.CrossFadeInFixedTime(idleClip.name, 0.1f);
+        }
     }
 }

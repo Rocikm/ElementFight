@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ProjectileSpawner[] projectileSpawners;
     [SerializeField] private EnemyController enemy;
     [SerializeField] private Transform target;
+    [SerializeField] private Transform passiveTarget;
     [SerializeField] private Transform enemySpawn;
     [SerializeField] private AimAssistSettings aimAssistSettings;
     // [SerializeField] private InputActionProperty reviveAction;
@@ -15,7 +16,7 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         fightManager = GameManager.Instance.fightManager;
-        currentTarget = target;
+        currentTarget = passiveTarget;
         UpdateTarget();
         fightManager.OnFightEnded += HandleOnFightEnded;
         fightManager.OnFightStarted += HandleOnFightStarted;
@@ -46,7 +47,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleOnFightEnded(Fighter winner, Fighter loser)
     {
-        currentTarget = null;
+        currentTarget = passiveTarget;
         UpdateTarget();
     }
 
