@@ -137,7 +137,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8135023674665499069, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8518324294302271954, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11276,7 +11276,7 @@ MonoBehaviour:
       m_Interactions: 
       m_SingletonActionBindings: []
       m_Flags: 0
-    m_Reference: {fileID: 7904272356298805229, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_Reference: {fileID: -1758520528963094988, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   minActivationDistance: 0.01
   referenceFrame: {fileID: 515274853}
   autoActivation: 1
@@ -12565,7 +12565,7 @@ MonoBehaviour:
     prefab: {fileID: 308820976}
     elementData: {fileID: 11400000, guid: a4ce26eafa11a6f9cad500c5a6828e4b, type: 2}
     useEndDirection: 1
-  - gesture: 2
+  - gesture: 3
     prefab: {fileID: 1779670605}
     elementData: {fileID: 11400000, guid: e3bfc0678b0a353628ea76954a7443af, type: 2}
     useEndDirection: 0
@@ -12573,9 +12573,13 @@ MonoBehaviour:
     prefab: {fileID: 670787147}
     elementData: {fileID: 11400000, guid: a21ef47e653bf47a084f52351b80b94b, type: 2}
     useEndDirection: 0
-  - gesture: 3
+  - gesture: 2
     prefab: {fileID: 1812728771}
     elementData: {fileID: 11400000, guid: e8e30b86eedefb3b99f791c2ee80dca3, type: 2}
+    useEndDirection: 0
+  - gesture: 5
+    prefab: {fileID: 5081958453100867073, guid: 308ae65ffc5add3c398d58adfaa5f61b, type: 3}
+    elementData: {fileID: 11400000, guid: 4a54d69fdd6f35c49a5201e88d9c8bfd, type: 2}
     useEndDirection: 0
   playerFighter: {fileID: 515274852}
   attackFailedClip: {fileID: 8300000, guid: 46fc093d18323479ca4bee365c6abc2f, type: 3}
@@ -12602,7 +12606,7 @@ MonoBehaviour:
       m_Interactions: 
       m_SingletonActionBindings: []
       m_Flags: 0
-    m_Reference: {fileID: -4289430672226363583, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_Reference: {fileID: 6558622148059887818, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   minActivationDistance: 0.01
   referenceFrame: {fileID: 515274853}
   autoActivation: 1
