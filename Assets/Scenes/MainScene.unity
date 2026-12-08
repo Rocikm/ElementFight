@@ -3503,7 +3503,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3480350870813578104, guid: 8d37d69c47c45dc90be7fd051ee15997, type: 3}
       propertyPath: m_text
-      value: THE PATH TO MASTERY
+      value: Challenges
       objectReference: {fileID: 0}
     - target: {fileID: 4954107265270621553, guid: 8d37d69c47c45dc90be7fd051ee15997, type: 3}
       propertyPath: m_SizeDelta.x
@@ -3599,8 +3599,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7050174213766107612, guid: 8d37d69c47c45dc90be7fd051ee15997, type: 3}
       propertyPath: m_text
-      value: "Five challenges stand between you and complete mastery:\n\nTHE FOUR
-        ELEMENTAL MASTERS\nFace four opponents, each specializing in a single element.\n\nTHE
+      value: "Five challenges stand between you and completion:\n\nTHE FOUR ELEMENTAL
+        MASTERS\nFace four opponents, each specializing in a single element.\n\nTHE
         FINAL CHALLENGE\nOnce you have defeated all four masters, face the ultimate
         opponent \u2012 a fighter who commands all four elements.\n"
       objectReference: {fileID: 0}
